@@ -1,0 +1,136 @@
+/* Estilos base compartidos por el popup y la página de registro (diseño Cairn).
+   Las fuentes van empaquetadas en comun/fuentes para no hacer peticiones a terceros. */
+
+@font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url(fuentes/barlow-400.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 500; font-display: swap; src: url(fuentes/barlow-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url(fuentes/barlow-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; font-display: swap; src: url(fuentes/barlow-condensed-500.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; font-display: swap; src: url(fuentes/barlow-condensed-600.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url(fuentes/barlow-condensed-700.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url(fuentes/ibm-plex-mono-400.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; font-display: swap; src: url(fuentes/ibm-plex-mono-500.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 600; font-display: swap; src: url(fuentes/ibm-plex-mono-600.woff2) format('woff2'); }
+
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url(fuentes/atkinson-hyperlegible-400.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url(fuentes/atkinson-hyperlegible-700.woff2) format('woff2'); }
+
+/* Paleta: piedra, papel, tinta y rojo de marca GR; categorías con Okabe-Ito.
+   El tema se elige en Ajustes (comun/accesibilidad.js pone data-tema en <html>): sin data-tema se
+   sigue al sistema; «claro», «oscuro» y «contraste» lo fijan. */
+:root {
+    --bg: #e6e7e2; --paper: #f5f5f1; --ink: #20241f; --mut: #596057; --line: #c8cbc3;
+    --red: #b92f25; --stone: #b8b9b2; --shade: #1e211d;
+    --c-necesarias: #0072B2; --c-seguridad: #CC79A7; --c-analitica: #E69F00;
+    --c-marketing: #D55E00; --c-desconocido: #6b6f66; --c-personalizacion: #009E73;
+    --mixp: 58%;
+    --trazo-piedra: .9;
+    --escala-texto: 1;
+    --f-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --f-body: 'Barlow', system-ui, sans-serif;
+    --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-tema]) {
+        --bg: #151815; --paper: #1e221e; --ink: #e7e9e4; --mut: #a3aa9f; --line: #394039;
+        --red: #ff6d5e; --stone: #5f625c; --shade: #000;
+        --c-necesarias: #4aa3df; --c-seguridad: #e59ccb; --c-analitica: #f0b429;
+        --c-marketing: #ff7a33; --c-desconocido: #9aa096; --c-personalizacion: #2ec4a0;
+        color-scheme: dark;
+    }
+}
+:root[data-tema="oscuro"] {
+    --bg: #151815; --paper: #1e221e; --ink: #e7e9e4; --mut: #a3aa9f; --line: #394039;
+    --red: #ff6d5e; --stone: #5f625c; --shade: #000;
+    --c-necesarias: #4aa3df; --c-seguridad: #e59ccb; --c-analitica: #f0b429;
+    --c-marketing: #ff7a33; --c-desconocido: #9aa096; --c-personalizacion: #2ec4a0;
+    color-scheme: dark;
+}
+/* Alto contraste: blanco y negro, categorías más oscuras y piezas con su color puro y trazo más grueso. */
+:root[data-tema="contraste"] {
+    --bg: #ffffff; --paper: #ffffff; --ink: #000000; --mut: #000000; --line: #000000;
+    --red: #b00000; --stone: #ffffff; --shade: #000000;
+    --c-necesarias: #005a8c; --c-seguridad: #a0417a; --c-analitica: #9a6400;
+    --c-marketing: #b33f00; --c-desconocido: #3d403a; --c-personalizacion: #006b4f;
+    --mixp: 100%;
+    --trazo-piedra: 1.4;
+    color-scheme: light;
+}
+/* Tipografía Atkinson Hyperlegible, pensada para baja visión, en lugar de Barlow. */
+:root[data-fuente="atkinson"] {
+    --f-display: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    --f-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-body);
+    line-height: 1.5;
+}
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; line-height: 1.1; }
+p { margin: 0; }
+a { color: inherit; text-decoration-color: var(--red); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.eyebrow { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+
+/* Marca: logotipo con la franja blanca y roja del GR */
+.word { font-family: var(--f-display); font-weight: 700; font-size: 1.45em; letter-spacing: .16em; display: flex; align-items: center; gap: 10px; }
+.mark { display: inline-flex; flex-direction: column; width: 22px; height: 14px; border: 1px solid var(--line); flex: none; }
+.mark i { flex: 1; }
+.mark i:first-child { background: #fff; }
+.mark i:last-child { background: var(--red); }
+
+/* Botones */
+.btn {
+    font: inherit; font-family: var(--f-display); font-weight: 600; font-size: .92em;
+    letter-spacing: .07em; text-transform: uppercase;
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: .4em .9em; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn.solid { background: var(--ink); color: var(--paper); }
+.btn.small { font-size: .8em; padding: .25em .6em; }
+.chip {
+    font-family: var(--f-mono); font-size: .72em; border: 1px solid var(--red); color: var(--red);
+    padding: 1px 6px; display: inline-flex; gap: 6px; align-items: center; background: transparent; cursor: pointer;
+}
+
+/* Etiqueta de categoría con su glifo (polígono con el vértice de la categoría marcado) */
+.badge {
+    display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--bg);
+    padding: 1px 7px 1px 4px; font-size: .88em; white-space: nowrap; color: var(--ink);
+}
+.glifo { flex: none; }
+
+/* Marca de las cookies de rastreadores externos (terceros) */
+.marca-tercero {
+    display: inline-block; font-family: var(--f-mono); font-size: .72em; text-transform: uppercase;
+    letter-spacing: .04em; padding: 0 5px; border: 1px solid var(--red); color: var(--red);
+    vertical-align: middle; word-break: normal; white-space: nowrap;
+}
+
+/* Tamaño del texto (Ajustes): todo se mide en rem o em a partir de aquí. */
+html { font-size: calc(100% * var(--escala-texto)); }
+
+/* Patrones además del color (Ajustes): cada categoría tiene su trama, útil con daltonismo.
+   En los dibujos SVG es una capa .pat encima de cada pieza; en las barras, un fondo con data-patron. */
+.pat { display: none; pointer-events: none; stroke: none !important; }
+:root[data-patrones="si"] .pat { display: inline; }
+:root[data-patrones="si"] [data-patron="necesarias"] { background-image: radial-gradient(rgba(0,0,0,.6) 1px, transparent 1.4px); background-size: 5px 5px; }
+:root[data-patrones="si"] [data-patron="seguridad"] { background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.55) 0 1.2px, transparent 1.2px 5px); }
+:root[data-patrones="si"] [data-patron="analitica"] { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.55) 0 1.4px, transparent 1.4px 5px); }
+:root[data-patrones="si"] [data-patron="marketing"] { background-image: linear-gradient(rgba(0,0,0,.55) 1.2px, transparent 1.2px), linear-gradient(90deg, rgba(0,0,0,.55) 1.2px, transparent 1.2px); background-size: 5px 5px; }
+:root[data-patrones="si"] [data-patron="personalizacion"] { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.5) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, rgba(0,0,0,.5) 0 1px, transparent 1px 6px); }
+:root[data-patrones="si"] [data-patron="desconocido"] { background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.55) 0 1.2px, transparent 1.2px 5px); }
+
+/* Texto solo para lectores de pantalla (por ejemplo, el resumen sonoro de un día o una capa). */
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de rastreo — Cairn</title>
+  <link rel="stylesheet" href="../comun/estilos.css">
+  <link rel="stylesheet" href="registro.css">
+</head>
+<body>
+  <div class="app">
+    <a class="skip" href="#vistas">Saltar al contenido</a>
+    <header class="appbar">
+      <span class="word"><span class="mark" aria-hidden="true"><i></i><i></i></span>CAIRN</span>
+      <div class="tabs" role="tablist" aria-label="Modo de visualización">
+        <button role="tab" type="button" id="tab-panel" aria-controls="v-panel" aria-selected="true">Panel</button>
+        <button role="tab" type="button" id="tab-camino" aria-controls="v-camino" aria-selected="false" tabindex="-1">Camino</button>
+        <button role="tab" type="button" id="tab-impresion" aria-controls="v-impresion" aria-selected="false" tabindex="-1">Impresión</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="pp" id="pp" type="button"><span class="dot off" id="pp-dot" aria-hidden="true"></span><span id="pp-txt">Impresora</span></button>
+      <button class="btn stop" id="p-stop" type="button" title="Parada de emergencia de la impresora" disabled>Parar</button>
+      <button class="btn" id="btn-ajustes" type="button" aria-haspopup="dialog">
+        <svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true"><polygon id="icono-ajustes" fill="none" stroke="currentColor" stroke-width="1.6"/><circle r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        Ajustes
+      </button>
+    </header>
+
+    <p class="solo-lector" id="anuncio-sonoro" aria-live="polite"></p>
+    <main id="vistas" tabindex="-1">
+    <section class="view" id="v-panel" role="tabpanel" aria-labelledby="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-l">
+          <h1>Tu registro</h1>
+          <div class="seg" role="radiogroup" aria-label="Filtrar por días" id="filtros-fecha">
+            <label><input type="radio" name="rango" class="filtro-fecha" value="hoy"><span>Hoy</span></label>
+            <label><input type="radio" name="rango" class="filtro-fecha" value="7dias" checked><span>7 días</span></label>
+            <label><input type="radio" name="rango" class="filtro-fecha" value="mes"><span>Mes</span></label>
+            <label><input type="radio" name="rango" class="filtro-fecha" value="historico"><span>Todo</span></label>
+          </div>
+        </div>
+        <div class="kpis" id="resumen-global" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-grid">
+        <section class="card" aria-labelledby="h-webs">
+          <div class="card-h"><h2 id="h-webs">Webs visitadas</h2><span id="chip-dia"></span></div>
+          <div class="domlist" id="lista-dominios">
+            <p class="vacio">Cargando registro…</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-mojones">
+          <div class="card-h"><h2 id="h-mojones">Todos tus mojones</h2></div>
+          <div class="tabla-mojones" id="tabla-mojones"></div>
+          <div class="field-wrap">
+            <svg class="field" id="calendario-mojones" role="group" aria-label="Calendario de mojones, un mojón por día. Pulsa uno para ver sus webs." preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="field-legend">
+            <div class="leyenda" id="leyenda"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="v-camino" role="tabpanel" aria-labelledby="tab-camino" hidden>
+      <div class="path-grid">
+        <section class="card" aria-labelledby="h-camino">
+          <div class="card-h"><h2 id="h-camino">Tu camino</h2><span class="eyebrow" id="camino-rango"></span></div>
+          <div class="path-area">
+            <svg id="camino-svg" role="group" aria-label="Camino de mojones. Cada mojón es un día; pulsa uno para verlo con sus capas." preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </section>
+        <section class="card det-card" aria-labelledby="mojon-titulo">
+          <div class="card-h">
+            <h2 id="mojon-titulo">Mojón</h2>
+            <div class="row">
+              <button class="btn small" type="button" id="mojon-anterior">← Anterior</button>
+              <button class="btn small" type="button" id="mojon-siguiente">Siguiente →</button>
+            </div>
+          </div>
+          <div class="det-body">
+            <div class="det-cairn"><div class="vista-flotante" id="vista-mojon"></div><svg id="mojon-svg" role="group" aria-label="Mojón del día con todas sus piedras" preserveAspectRatio="xMidYMid meet"></svg></div>
+            <div class="det-info">
+              <p class="eyebrow" id="mojon-subtitulo"></p>
+              <ol class="layers" id="mojon-capas" aria-label="Capas del mojón, una por web"></ol>
+              <div class="layer-card" id="mojon-ficha" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="v-impresion" role="tabpanel" aria-labelledby="tab-impresion" hidden>
+      <div class="print-grid">
+        <section class="card" aria-labelledby="h-bed">
+          <div class="card-h"><h2 id="h-bed">Prusa MINI</h2><button class="btn small" type="button" id="p-empty">He vaciado la cama</button></div>
+          <div class="bed-area"><svg class="bed" id="bed" role="group" aria-label="Mapa de la cama visto desde arriba. Cada hexágono es una web impresa." preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="bed-foot">
+            <span id="bed-occ"></span>
+            <span class="k"><svg width="16" height="12" aria-hidden="true"><path d="M1 6H15" stroke="var(--red)" stroke-width="2"/></svg>Última impresa</span>
+            <span class="k"><svg width="16" height="12" aria-hidden="true"><path d="M1 6H15" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 2"/></svg>Imprimiendo</span>
+            <span id="bed-info" aria-live="polite"></span>
+          </div>
+        </section>
+        <div class="print-side">
+          <section class="card" aria-labelledby="h-printer">
+            <div class="card-h"><h2 id="h-printer">Impresora</h2>
+              <div class="row"><label class="eyebrow" for="p-port">Puerto</label><select id="p-port"></select><button class="btn small" type="button" id="p-conn">Conectar</button></div>
+            </div>
+            <div class="card-b">
+              <div aria-live="polite"><p class="pstate" id="p-state"></p><p class="psub" id="p-sub"></p></div>
+              <div class="temps" id="p-temps"></div>
+              <div class="row"><button class="btn small solid" type="button" id="p-prep">Preparar impresora</button><button class="btn small" type="button" id="p-pause">Pausar</button></div>
+            </div>
+            <details class="fold"><summary>Más acciones</summary>
+              <div class="fold-b"><div class="row">
+                <button class="btn small" type="button" id="p-rest" title="Boquilla templada con el filamento recogido">Reposo</button>
+                <button class="btn small" type="button" id="p-off" title="Apaga boquilla y cama y pone la impresión en pausa">Apagar calentadores</button>
+                <button class="btn small" type="button" id="p-park" title="Lleva el cabezal al fondo a la derecha">Apartar cabezal</button>
+              </div></div>
+            </details>
+          </section>
+          <section class="card" aria-labelledby="h-queue">
+            <div class="card-h"><h2 id="h-queue">Cola</h2><button class="btn small" type="button" id="p-clearq">Vaciar cola</button></div>
+            <ul class="q" id="p-queue"></ul>
+          </section>
+          <section class="card" aria-label="Ajustes y registro de la impresora">
+            <details class="fold"><summary>Ajustes de la pieza</summary>
+              <div class="fold-b" id="set-piece"><p class="psub">Abre el programa de impresión para ver sus ajustes.</p></div>
+            </details>
+            <details class="fold"><summary>Ajustes de impresión <small>avanzado</small></summary>
+              <div class="fold-b" id="set-print"><p class="psub">Abre el programa de impresión para ver sus ajustes.</p></div>
+            </details>
+            <details class="fold"><summary>Registro <small>avanzado</small></summary>
+              <div class="fold-b"><ol class="log" id="p-log" reversed></ol></div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </section>
+    </main>
+
+    <dialog class="settings" id="panel-ajustes" aria-labelledby="titulo-ajustes">
+      <div class="set-h">
+        <h2 id="titulo-ajustes">Ajustes</h2>
+        <button class="btn small" type="button" id="btn-cerrar-ajustes">Cerrar</button>
+      </div>
+      <div class="set-b">
+        <fieldset>
+          <legend>Registro</legend>
+          <div class="actions">
+            <button class="btn" type="button" id="btn-exportar-registro">Exportar registro (.json)</button>
+            <button class="btn" type="button" id="btn-importar-registro">Importar registro</button>
+            <input type="file" id="input-importar-registro" accept="application/json" hidden>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Accesibilidad</legend>
+          <div class="opt"><span id="l-tema">Tema</span>
+            <div class="radios" role="radiogroup" aria-labelledby="l-tema">
+              <label><input type="radio" name="tema" value="sistema">Sistema</label>
+              <label><input type="radio" name="tema" value="claro">Claro</label>
+              <label><input type="radio" name="tema" value="oscuro">Oscuro</label>
+              <label><input type="radio" name="tema" value="contraste">Alto contraste</label>
+            </div>
+          </div>
+          <div class="opt"><label for="a-tamano">Tamaño del texto <small id="a-tamano-valor">100 %</small></label><input type="range" id="a-tamano" min="90" max="160" step="10" value="100"></div>
+          <div class="opt"><span id="l-fuente">Tipografía</span>
+            <div class="radios" role="radiogroup" aria-labelledby="l-fuente">
+              <label><input type="radio" name="fuente" value="barlow">Barlow</label>
+              <label><input type="radio" name="fuente" value="atkinson">Atkinson Hyperlegible</label>
+            </div>
+          </div>
+          <div class="opt"><label for="a-patrones">Patrones además del color<small>Cada categoría con su trama, útil con daltonismo</small></label><input class="switch" type="checkbox" id="a-patrones"></div>
+          <div class="opt"><label for="a-tabla">Mostrar los mojones como tabla<small>Alternativa al calendario para lectores de pantalla</small></label><input class="switch" type="checkbox" id="a-tabla"></div>
+          <div class="opt"><label for="a-sonorizar">Sonorizar al seleccionar<small>Cada capa suena según sus categorías; Esc para el sonido</small></label><input class="switch" type="checkbox" id="a-sonorizar"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Tu camino</legend>
+          <div class="opt"><span>Semilla del camino<small>Calculada con tu huella de navegador la primera vez que abriste el registro</small></span><code class="semilla" id="semilla-camino">—</code></div>
+        </fieldset>
+        <fieldset>
+          <legend>Herramientas</legend>
+          <div class="actions">
+            <button class="btn" type="button" id="btn-exportar-desconocidas">Copiar cookies desconocidas para IA</button>
+          </div>
+        </fieldset>
+        <p id="mensaje-import-export" class="mensaje-import-export" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="../comun/categorias.js"></script>
+  <script src="../comun/accesibilidad.js"></script>
+  <script src="../comun/cookieClasificador.js"></script>
+  <script src="calendarioMojones.js"></script>
+  <script src="vista3d.js"></script>
+  <script src="sonido.js"></script>
+  <script src="semilla.js"></script>
+  <script src="camino.js"></script>
+  <script src="impresion.js"></script>
+  <script src="importarExportar.js"></script>
+  <script src="herramientas.js"></script>
+  <script src="registro.js"></script>
+</body>
+</html>

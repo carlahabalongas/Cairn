@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../comun/estilos.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <div class="pop">
+    <header class="pop-top">
+      <span class="word"><span class="mark" aria-hidden="true"><i></i><i></i></span>CAIRN</span>
+      <button id="btn-abrir-registro" class="btn small" type="button" title="Ver registro completo de la sesión">Abrir registro</button>
+    </header>
+
+    <div class="pop-scroll">
+      <section class="pop-site">
+        <div class="pop-site-texto">
+          <span class="eyebrow" id="fecha-hoy"></span>
+          <h1 id="domain">Cargando…</h1>
+          <div class="pop-total">
+            <span class="big" id="total-cookies">0</span>
+            <span>rastreadores<br>en esta página</span>
+          </div>
+        </div>
+        <svg id="pieza-dominio" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+      </section>
+
+      <div class="cats" id="stats-grid" role="group" aria-label="Filtrar por categoría"></div>
+
+      <div class="list-h" id="list-h" hidden>
+        <span id="list-titulo"></span>
+        <button class="chip" type="button" id="btn-quitar-filtro">Quitar filtro ✕</button>
+      </div>
+      <ul class="ck-list" id="cookie-list"></ul>
+    </div>
+  </div>
+
+  <script src="../comun/categorias.js"></script>
+  <script src="../comun/accesibilidad.js"></script>
+  <script src="../comun/cookieClasificador.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

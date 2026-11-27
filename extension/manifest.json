@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Cairn",
+  "version": "1.0",
+  "description": "Cairn: registra y muestra visualmente las cookies y rastreadores de cada web que visitas.",
+  "icons": {
+    "16": "iconos/icono-16.png",
+    "32": "iconos/icono-32.png",
+    "48": "iconos/icono-48.png",
+    "128": "iconos/icono-128.png"
+  },
+  "permissions": [
+    "cookies",
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "webNavigation",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "*://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": {
+      "16": "iconos/icono-16.png",
+      "32": "iconos/icono-32.png",
+      "48": "iconos/icono-48.png",
+      "128": "iconos/icono-128.png"
+    },
+    "default_popup": "popup/popup.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "datos/custom-cookie-database.csv"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

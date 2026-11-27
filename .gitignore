@@ -1,0 +1,14 @@
+# Archivos que crea el programa de impresión al usarlo
+impresora/ajustes_impresion_hexagonos.json
+impresora/cama_impresion_hexagonos.json
+*.tmp
+__pycache__/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Registros exportados desde la extensión (contienen el historial y los valores de las cookies)
+registro-rastreo-*.json
