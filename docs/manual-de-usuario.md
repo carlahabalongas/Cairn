@@ -67,7 +67,7 @@ Instalada así, Chrome actualiza Cairn solo cuando sale una versión nueva.
 
 Es la forma de usar la última versión del código o de modificarlo.
 
-1. En la página principal de este repositorio, pulsa **Code** y después **Download ZIP**. Descomprime el archivo descargado.
+1. En la página principal de este repositorio, [github.com/carlahabalongas/Cairn](https://github.com/carlahabalongas/Cairn), pulsa **Code** y después **Download ZIP**. Descomprime el archivo descargado.
 2. En Chrome, escribe `chrome://extensions` en la barra de direcciones.
 3. Activa el **Modo de desarrollador** con el interruptor de arriba a la derecha.
 4. Pulsa **Cargar descomprimida** y elige la carpeta `extension` que hay dentro de la carpeta descomprimida.
