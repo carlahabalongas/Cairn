@@ -11,7 +11,6 @@
   },
   "permissions": [
     "cookies",
-    "activeTab",
     "scripting",
     "storage",
     "unlimitedStorage",
@@ -32,15 +31,5 @@
       "128": "iconos/icono-128.png"
     },
     "default_popup": "popup/popup.html"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "datos/custom-cookie-database.csv"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
-  ]
+  }
 }

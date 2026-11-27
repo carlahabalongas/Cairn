@@ -50,6 +50,8 @@ Cada rastreador se clasifica en una de 6 categorías: Necesarias, Seguridad, Ana
 - El registro guarda el valor completo de cada cookie, también en el archivo que se exporta desde Ajustes. Conviene no compartir ese archivo.
 - La opción «Copiar cookies desconocidas para IA» no copia valores. Además, cambia por `*` los trozos del nombre que parecen identificadores, da la duración en lugar de la fecha y desordena la lista.
 
+Todos los detalles están en la [política de privacidad](docs/privacidad.md).
+
 ## Instalación
 
 Cairn es gratuito y funciona en Google Chrome de escritorio. Hay dos formas de instalarlo; el [manual](docs/manual-de-usuario.md#2-instalación) las explica con más detalle.
@@ -91,7 +93,7 @@ Necesita Python 3 y `pyserial`. Las instrucciones están en [`impresora/README.m
 │   ├── registro/       Página de registro: Panel, Camino, Impresión y Ajustes
 │   └── datos/          Base de datos propia de cookies (formato de Open Cookie Database)
 ├── impresora/          Programa en Python que imprime las piezas en una Prusa MINI
-└── docs/               Manual de usuario y sus imágenes
+└── docs/               Manual de usuario, sus imágenes y política de privacidad
 ```
 
 Cada carpeta tiene su propio README con más detalle.

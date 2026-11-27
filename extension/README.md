@@ -75,7 +75,7 @@ Desde Ajustes se puede exportar el registro a un archivo JSON e importarlo despu
 | Permiso | Para qué |
 |---|---|
 | `cookies` y `host_permissions` `*://*/*` | Leer las cookies de cualquier web y de sus terceros |
-| `scripting` y `activeTab` | Leer el `localStorage` de la página |
+| `scripting` | Leer el `localStorage` de la página |
 | `webNavigation` | Saber cuándo termina de cargar una página |
 | `webRequest` | Apuntar los hosts de terceros a los que la página hace peticiones |
 | `storage` y `unlimitedStorage` | Guardar el registro |
