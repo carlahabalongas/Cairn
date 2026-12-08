@@ -245,14 +245,15 @@ La pieza impresa es un hexágono plano con los mismos vértices que la piedra de
 - **Mapa de la cama.** Muestra desde arriba los 180 × 180 mm de la cama, con cada pieza en su sitio. La última impresa aparece con borde rojo y la que se está imprimiendo, con borde rojo discontinuo. Al pasar por una pieza se ve su web y su recuento.
 - **Impresora.** Puerto, temperaturas, **Preparar impresora** y **Pausar**. En **Más acciones** están **Reposo** (boquilla templada con el filamento recogido), **Apagar calentadores** y **Apartar cabezal**.
 - **Cola.** Las webs que esperan. Cada una se puede quitar, y **Vaciar cola** las quita todas.
-- **Ajustes de la pieza** y **Ajustes de impresión.** Tamaño, separación, temperaturas y otros valores (tabla siguiente).
+- **Ajustes de la pieza** y **Ajustes de impresión.** Forma de la pieza, tamaño, separación, temperaturas y otros valores (tabla siguiente). La forma predeterminada, **Como en pantalla**, imprime la misma figura que se ve en la extensión. **Lineal** es la forma de las primeras versiones y solo sirve para terminar una serie de piezas empezada con ella.
 - **Registro.** Las órdenes enviadas a la impresora, para consultar si algo falla.
 
 ### Ajustes predeterminados
 
 | Ajuste | Valor |
 | --- | --- |
-| Tamaño | 2 mm de radio por cookie; la pieza más grande mide 44 mm |
+| Forma de la pieza | Como en pantalla |
+| Tamaño | 22 mm de radio en el vértice más largo (30 cookies o más); la pieza más grande mide 44 mm |
 | Separación entre piezas | 3 mm |
 | Margen al borde de la cama | 8 mm |
 | Contornos por pieza | 2 |

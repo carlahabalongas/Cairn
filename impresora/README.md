@@ -1,6 +1,6 @@
 # Cairn · impresión de las piezas
 
-Programa en Python que imprime en una **Prusa MINI** la pieza de cada web que registra la extensión, en el momento en que se visita. La pieza es un hexágono plano: un vértice por categoría, en el mismo orden que en la extensión, con un radio de (número de cookies de esa categoría, como mucho 10, más 1) por la escala. Cada pieza se coloca en el hueco libre más cercano a la esquina delantera izquierda de la cama, sin pisar las anteriores.
+Programa en Python que imprime en una **Prusa MINI** la pieza de cada web que registra la extensión, en el momento en que se visita. La pieza es un hexágono plano: un vértice por categoría, en el mismo orden que en la extensión, con la misma forma que en la pantalla de la extensión: el radio de cada vértice crece con la raíz del número de cookies de esa categoría (0,22 + 0,11 × √n, con n como mucho 30), y el vértice más largo mide 22 mm. Cada pieza se coloca en el hueco libre más cercano a la esquina delantera izquierda de la cama, sin pisar las anteriores.
 
 ## Requisitos
 
@@ -34,6 +34,7 @@ Se abre una página de control en `http://127.0.0.1:8033`. También se puede con
 | `--demo` | Usa una impresora simulada, para probar sin la Prusa MINI |
 | `--puerto-web N` | Escucha en otro puerto local (hay que cambiarlo también en `extension/background.js` y `extension/registro/impresion.js`) |
 | `--no-abrir` | No abre la página de control en el navegador |
+| `--forma pantalla` o `--forma lineal` | Forma de las piezas. «pantalla» (la predeterminada) es la de la extensión. «lineal», la de las primeras versiones (radio = (cookies, como mucho 10) + 1, por 2 mm), sirve para terminar una serie empezada con ella |
 
 ## Ajustes
 
@@ -41,11 +42,12 @@ Se cambian desde la página de control o desde la pestaña Impresión, y se guar
 
 | Ajuste | Valor |
 |---|---|
-| Tamaño | 2 mm de radio por cookie (la pieza más grande mide 44 mm) |
+| Forma de la pieza | Como en pantalla |
+| Tamaño | 22 mm de radio en el vértice más largo (30 cookies o más); la pieza más grande mide 44 mm |
 | Separación entre piezas | 3 mm |
 | Margen al borde de la cama | 8 mm |
 | Contornos por pieza | 2 |
-| Capas | 5 (0,15 + 4 × 0,2 = 0,95 mm de alto, para que la pieza sea rígida y no se doble al despegarla) |
+| Capas | 6 (0,15 + 5 × 0,2 = 1,15 mm de alto, para que la pieza sea rígida y no se doble al despegarla) |
 | Altura de la primera capa | 0,15 mm |
 | Cantidad de plástico | ×2 en la primera capa, ×1,5 en el resto |
 | Tiempo mínimo por capa | 8 s (las piezas pequeñas esperan a que la capa de abajo se enfríe) |

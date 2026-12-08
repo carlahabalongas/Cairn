@@ -10,10 +10,11 @@ const INTERVALO_ESTADO_MS = 1000;
 
 // Ajustes del programa que se pueden cambiar desde la pestaña: [clave, texto, unidad, paso, mínimo, máximo].
 const AJUSTES_PIEZA = [
-  ['escala', 'Tamaño', 'mm de radio por cookie', 0.1, 0.5, 5],
+  ['radio_maximo', 'Tamaño (forma como en pantalla)', 'mm del vértice más largo (30 cookies o más)', 0.5, 5, 40],
+  ['escala', 'Tamaño (forma lineal)', 'mm de radio por cookie', 0.1, 0.5, 5],
   ['separacion', 'Separación entre piezas', 'mm', 0.5, 0, 20],
   ['perimetros', 'Contornos por pieza', '', 1, 1, 10],
-  ['capas', 'Capas', 'cada capa extra sube 0,2 mm (con 5, 0,95 mm de alto)', 1, 1, 30]
+  ['capas', 'Capas', 'cada capa extra sube 0,2 mm (con 6, 1,15 mm de alto)', 1, 1, 30]
 ];
 const AJUSTES_IMPRESION = [
   ['altura', 'Altura de la primera capa', 'mm (Z)', 0.01, 0, 1],
@@ -29,10 +30,22 @@ const AJUSTES_IMPRESION = [
   ['margen', 'Margen al borde', 'mm', 1, 0, 30]
 ];
 
-// Contornos de una pieza como los imprime el programa: un vértice por categoría, con radio
-// (cookies, como mucho 10) + 1 por la escala, y varios contornos concéntricos hacia dentro.
-function contornosPieza(valores, escala, perimetros, flujo) {
-  const radios = valores.map(v => (Math.min(Math.max(Math.floor(v) || 0, 0), 10) + 1) * escala);
+// Radio de cada vértice como lo imprime el programa (radios_pieza en impresion_hexagonos.py). Con la forma
+// «pantalla», el mismo que en los mojones: 0,22 + 0,11 × √n (n como mucho 30), escalado para que el vértice
+// más largo mida radio_maximo mm. Con la «lineal» (y en las piezas sin forma guardada): (cookies, como mucho
+// 10) + 1, por la escala.
+function radiosPieza(valores, { forma, escala, radio_maximo } = {}) {
+  if (forma === 'pantalla') {
+    const maximo = 0.22 + 0.11 * Math.sqrt(30);
+    return valores.map(v => (radio_maximo || 22) * (0.22 + 0.11 * Math.sqrt(Math.min(Math.max(v || 0, 0), 30))) / maximo);
+  }
+  return valores.map(v => (Math.min(Math.max(Math.floor(v) || 0, 0), 10) + 1) * (escala || 2));
+}
+
+// Contornos de una pieza como los imprime el programa: un vértice por categoría, con
+// los radios de radiosPieza y varios contornos concéntricos hacia dentro.
+function contornosPieza(valores, forma, perimetros, flujo) {
+  const radios = radiosPieza(valores, forma);
   const paso = 0.4 * Math.max(1, flujo) * 0.85;
   const contornos = [];
   for (let k = 0; k < perimetros; k++) {
@@ -43,8 +56,8 @@ function contornosPieza(valores, escala, perimetros, flujo) {
   return contornos;
 }
 
-function hexagonoMini(valores, tamano = 22) {
-  const c = contornosPieza(valores, 1, 1, 1)[0] || [];
+function hexagonoMini(valores, tamano = 22, forma = { forma: 'pantalla' }) {
+  const c = contornosPieza(valores, forma, 1, 1)[0] || [];
   const f = 8.6 / Math.max(1e-6, ...c.map(([x, y]) => Math.hypot(x, y)));
   const puntos = c.map(([x, y]) => `${(x * f).toFixed(2)},${(-y * f).toFixed(2)}`).join(' ');
   return `<svg width="${tamano}" height="${tamano}" viewBox="-10 -10 20 20" aria-hidden="true">` +
@@ -216,13 +229,13 @@ class PanelImpresion {
     if (ahora) {
       const li = document.createElement('li');
       li.className = 'now';
-      li.innerHTML = `${hexagonoMini(ahora.valores, 26)}<span><small>Imprimiendo ahora</small><b></b></span>`;
+      li.innerHTML = `${hexagonoMini(ahora.valores, 26, ahora)}<span><small>Imprimiendo ahora</small><b></b></span>`;
       li.querySelector('b').textContent = ahora.dominio;
       lista.appendChild(li);
     }
     cola.forEach((c, i) => {
       const li = document.createElement('li');
-      li.innerHTML = `${hexagonoMini(c.valores)}<span><small></small><b></b></span><button class="btn small" type="button">Quitar</button>`;
+      li.innerHTML = `${hexagonoMini(c.valores, 22, e.ajustes)}<span><small></small><b></b></span><button class="btn small" type="button">Quitar</button>`;
       li.querySelector('small').textContent = i === 0 && e.cama_llena ? 'No cabe: espera a que vacíes la cama' : `En espera · ${i + 1}ª`;
       li.querySelector('b').textContent = c.dominio;
       const quitar = li.querySelector('button');
@@ -270,7 +283,7 @@ class PanelImpresion {
       const g = elementoSVG('g', { class: clase, tabindex: '0', role: 'img', 'aria-label': etiqueta }, svg);
       const [x0, y0, x1, y1] = p.caja;
       elementoSVG('rect', { class: 'hit', x: x0, y: CAMA_MM - y1, width: x1 - x0, height: y1 - y0 }, g);
-      for (const contorno of contornosPieza(p.valores, p.escala, Math.max(1, ajustes.perimetros), ajustes.flujo)) {
+      for (const contorno of contornosPieza(p.valores, p, Math.max(1, ajustes.perimetros), ajustes.flujo)) {
         const puntos = contorno.map(([x, y]) => `${(p.centro[0] + x).toFixed(2)},${(CAMA_MM - (p.centro[1] + y)).toFixed(2)}`).join(' ');
         elementoSVG('polygon', { points: puntos }, g);
       }
@@ -322,6 +335,15 @@ class PanelImpresion {
     };
     const pieza = this.$('set-piece');
     pieza.innerHTML = '';
+    // Forma de la pieza: como en pantalla (por defecto) o lineal (para terminar una serie empezada con ella).
+    const forma = document.createElement('label');
+    forma.className = 'num';
+    forma.innerHTML = '<span>Forma de la pieza<small>«Lineal» sirve para terminar una serie empezada con ella</small></span>' +
+      '<select><option value="pantalla">Como en pantalla</option><option value="lineal">Lineal</option></select>';
+    const elegirForma = forma.querySelector('select');
+    elegirForma.value = ajustes.forma || 'pantalla';
+    elegirForma.addEventListener('change', () => this._post('/ajustes', { forma: elegirForma.value }));
+    pieza.appendChild(forma);
     AJUSTES_PIEZA.forEach(a => pieza.appendChild(fila(a)));
     const repetir = document.createElement('div');
     repetir.className = 'opt';

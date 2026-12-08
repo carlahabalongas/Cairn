@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cairn",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Cairn: registra y muestra visualmente las cookies y rastreadores de cada web que visitas.",
   "icons": {
     "16": "iconos/icono-16.png",

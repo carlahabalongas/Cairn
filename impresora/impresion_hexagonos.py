@@ -53,10 +53,16 @@ ALTO_CAPA = 0.2
 ANCHO_LINEA = 0.4
 DIAMETRO_FILAMENTO = 1.75
 
-# Pieza: un vértice por categoría, en el mismo orden que la extensión (comun/categorias.js), en este
-# orden, y el radio de cada vértice es (número de cookies, como mucho 10) + 1, por la escala.
+# Pieza: un vértice por categoría, en el mismo orden que la extensión (comun/categorias.js). Hay dos formas:
+#   · «pantalla» (por defecto): la misma que se ve en la extensión. El radio de cada vértice crece con la
+#     raíz del número de cookies, 0,22 + 0,11 × √n, con n como mucho 30, y se escala para que el vértice
+#     más largo (30 cookies o más) mida «radio_maximo» mm.
+#   · «lineal»: radio = (cookies, como mucho 10) + 1, por «escala» mm. Es la forma de las primeras versiones;
+#     sirve para terminar una serie de piezas empezada con ella.
 ORDEN_VERTICES = ["necesarias", "seguridad", "analitica", "marketing", "personalizacion", "desconocido"]
-VALOR_MAXIMO = 10
+VALOR_MAXIMO = 10            # forma «lineal»
+VALOR_MAXIMO_PANTALLA = 30   # forma «pantalla»
+FORMAS = ("pantalla", "lineal")
 
 # Una configuración probada con la que la primera capa se pega bien en la MINI,
 # más los ajustes propios de las piezas. Se cambian desde la página.
@@ -69,9 +75,11 @@ AJUSTES_INICIALES = {
     "temp_boquilla": 172,
     "temp_cama": 60,
     "temp_espera": 150,
-    "escala": 2.0,            # mm de radio por cada cookie (pequeño para que quepan más piezas en la cama)
+    "forma": "pantalla",      # «pantalla» (como en la extensión) o «lineal»
+    "radio_maximo": 22.0,     # forma «pantalla»: mm del vértice más largo (30 cookies o más)
+    "escala": 2.0,            # forma «lineal»: mm de radio por cada cookie (el vértice más largo, 22 mm)
     "perimetros": 2,          # contornos concéntricos de cada hexágono
-    "capas": 5,               # 0,15 + 4 × 0,2 = 0,95 mm de alto: rígida para despegarla sin que se doble
+    "capas": 6,               # 0,15 + 5 × 0,2 = 1,15 mm de alto: rígida para despegarla sin que se doble
     "flujo_capas": 1.5,       # plástico de la 2.ª capa en adelante (la 1.ª va aplastada con «flujo»)
     "capa_minima": 8.0,       # s mínimos por capa: en piezas pequeñas espera para que enfríe
     "ventilador": True,       # ventilador de capa a partir de la 2.ª capa
@@ -320,9 +328,18 @@ def separacion_contornos(flujo):
     return ANCHO_LINEA * max(1.0, flujo) * 0.85
 
 
-def contornos_hexagono(valores, escala, perimetros, flujo):
+def radios_pieza(valores, escala, forma="lineal", radio_maximo=22.0):
+    """Radio de cada vértice en mm, con la forma elegida (ver ORDEN_VERTICES)."""
+    if forma == "pantalla":
+        maximo = 0.22 + 0.11 * math.sqrt(VALOR_MAXIMO_PANTALLA)
+        return [radio_maximo * (0.22 + 0.11 * math.sqrt(min(max(float(v), 0), VALOR_MAXIMO_PANTALLA))) / maximo
+                for v in valores]
+    return [(min(max(int(v), 0), VALOR_MAXIMO) + 1) * escala for v in valores]
+
+
+def contornos_hexagono(valores, escala, perimetros, flujo, forma="lineal", radio_maximo=22.0):
     """Lista de contornos (cada uno, 6 puntos relativos al centro), de fuera hacia dentro."""
-    radios = [(min(max(int(v), 0), VALOR_MAXIMO) + 1) * escala for v in valores]
+    radios = radios_pieza(valores, escala, forma, radio_maximo)
     paso = separacion_contornos(flujo)
     contornos = []
     for k in range(int(perimetros)):
@@ -441,6 +458,10 @@ class Impresion:
         for k, v in (valores or {}).items():
             if k in self.ajustes:
                 base = AJUSTES_INICIALES[k]
+                if k == "forma":
+                    if v in FORMAS:
+                        self.ajustes[k] = v
+                    continue
                 self.ajustes[k] = bool(v) if isinstance(base, bool) else int(v) if k in AJUSTES_ENTEROS else float(v)
 
     def cambiar_ajustes(self, nuevos):
@@ -685,7 +706,8 @@ class Impresion:
     # --- imprimir una pieza ------------------------------------------------
     def _imprimir(self, trabajo):
         a = dict(self.ajustes)
-        contornos = contornos_hexagono(trabajo["valores"], a["escala"], max(1, a["perimetros"]), a["flujo"])
+        contornos = contornos_hexagono(trabajo["valores"], a["escala"], max(1, a["perimetros"]), a["flujo"],
+                                       a["forma"], a["radio_maximo"])
         x0, y0, x1, y1 = caja(contornos, a["flujo"])
         ocupados = [p["caja"] for p in self.piezas]
         sitio = buscar_sitio(x1 - x0, y1 - y0, ocupados, a["separacion"], a["margen"])
@@ -704,6 +726,7 @@ class Impresion:
                 "dominio": trabajo["dominio"], "valores": trabajo["valores"],
                 "caja": [round(v, 2) for v in (sitio[0], sitio[1], sitio[0] + x1 - x0, sitio[1] + y1 - y0)],
                 "centro": [round(cx, 2), round(cy, 2)], "escala": a["escala"],
+                "forma": a["forma"], "radio_maximo": a["radio_maximo"],
             }
         self.registrar(f"Imprimiendo {trabajo['dominio']} en X{cx:.0f} Y{cy:.0f}.")
         # Espera a la temperatura por si se dejó en reposo
@@ -742,6 +765,7 @@ class Impresion:
         pieza = {"dominio": trabajo["dominio"], "valores": trabajo["valores"],
                  "caja": [round(v, 2) for v in (sitio[0], sitio[1], sitio[0] + x1 - x0, sitio[1] + y1 - y0)],
                  "centro": [round(cx, 2), round(cy, 2)], "escala": a["escala"],
+                 "forma": a["forma"], "radio_maximo": a["radio_maximo"],
                  "fecha": time.strftime("%Y-%m-%d %H:%M")}
         with self.cerrojo:
             self.piezas.append(pieza)
@@ -956,6 +980,9 @@ input[type=number], select { font: 14px var(--f-mono); padding: 6px 8px; border:
 
   <section>
     <h2>Ajustes</h2>
+    <div class="ajuste"><label for="forma">Forma de la pieza</label>
+      <select id="forma"><option value="pantalla">Como en pantalla</option><option value="lineal">Lineal</option></select>
+      <small>«Como en pantalla» es la de la extensión. «Lineal» sirve para terminar una serie empezada con ella.</small></div>
     <div id="ajustes"></div>
     <label><input type="checkbox" id="repetir"> Imprimir otra vez un dominio que ya está en la cama</label>
     <label><input type="checkbox" id="ventilador"> Ventilador de capa desde la 2.ª capa</label>
@@ -968,10 +995,11 @@ const ORDEN = ["necesarias", "seguridad", "analitica", "marketing", "personaliza
 const COLORES = {necesarias: "#0072B2", seguridad: "#CC79A7", personalizacion: "#009E73",
                  analitica: "#E69F00", marketing: "#D55E00", desconocido: "#6b6f66"};
 const AJUSTES = [
-  ["escala", "Tamaño: mm de radio por cookie", "mm", 0.5, 5, 0.1, "Radio de cada vértice = (cookies, máx. 10) + 1, por esto. Con 2 mm la pieza más grande mide 44 mm."],
+  ["radio_maximo", "Tamaño (forma como en pantalla)", "mm", 5, 40, 0.5, "Radio del vértice más largo (30 cookies o más). Con 22 mm, la pieza más grande mide 44 mm."],
+  ["escala", "Tamaño (forma lineal)", "mm", 0.5, 5, 0.1, "Radio de cada vértice = (cookies, máx. 10) + 1, por esto."],
   ["separacion", "Separación entre piezas", "mm", 0, 20, 0.5, ""],
   ["perimetros", "Contornos por pieza", "", 1, 10, 1, "Líneas concéntricas de cada hexágono."],
-  ["capas", "Capas", "", 1, 30, 1, "Cada capa sube 0,2 mm. Con 5, la pieza mide 0,95 mm de alto."],
+  ["capas", "Capas", "", 1, 30, 1, "Cada capa sube 0,2 mm. Con 6, la pieza mide 1,15 mm de alto."],
   ["altura", "Altura de la primera capa (Z)", "mm", 0, 1, 0.01, ""],
   ["flujo", "Cantidad de plástico (1.ª capa)", "×", 0.5, 4, 0.1, ""],
   ["flujo_capas", "Cantidad de plástico (resto de capas)", "×", 0.5, 4, 0.1, "Menos que en la 1.ª, que va aplastada contra la cama."],
@@ -1005,13 +1033,19 @@ function crearAjustes(valores) {
     n.addEventListener("input", () => { if (n.value === "") return; pendientes[k] = parseFloat(n.value);
       clearTimeout(temporizador); temporizador = setTimeout(enviarPendientes, 400); });
   }
+  $("forma").value = valores.forma || "pantalla";
   $("repetir").checked = valores.repetir;
   $("ventilador").checked = valores.ventilador;
 }
 
-function hexagono(valores, escala) {
-  return valores.map((v, i) => {
-    const r = (Math.min(Math.max(Math.floor(v), 0), 10) + 1) * escala, a = 2 * Math.PI * i / 6;
+// Forma de cada pieza, como radios_pieza() en Python. Las piezas sin «forma» se imprimieron con la lineal.
+function hexagono(p) {
+  const maximo = 0.22 + 0.11 * Math.sqrt(30);
+  return p.valores.map((v, i) => {
+    const r = p.forma === "pantalla"
+      ? (p.radio_maximo || 22) * (0.22 + 0.11 * Math.sqrt(Math.min(Math.max(v, 0), 30))) / maximo
+      : (Math.min(Math.max(Math.floor(v), 0), 10) + 1) * p.escala;
+    const a = 2 * Math.PI * i / 6;
     return [r * Math.cos(a), r * Math.sin(a)];
   });
 }
@@ -1023,7 +1057,7 @@ function dibujarCama(e) {
   ctx.strokeStyle = css.getPropertyValue("--rejilla"); ctx.lineWidth = 1;
   for (let v = 20; v < mx; v += 20) { ctx.beginPath(); ctx.moveTo(v * s, 0); ctx.lineTo(v * s, W); ctx.moveTo(0, v * s); ctx.lineTo(W, v * s); ctx.stroke(); }
   e.piezas.forEach((p, idx) => {
-    const pts = hexagono(p.valores, p.escala);
+    const pts = hexagono(p);
     const ultima = idx === e.piezas.length - 1;
     ctx.beginPath();
     pts.forEach(([x, y], i) => { const X = (p.centro[0] + x) * s, Y = W - (p.centro[1] + y) * s; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
@@ -1088,6 +1122,7 @@ $("btnEjemplo").onclick = () => accion("ejemplo");
 $("btnVaciarCola").onclick = () => accion("vaciar_cola");
 $("btnCamaVacia").onclick = () => { if (confirm("¿Has retirado todas las piezas de la cama?")) accion("cama_vacia"); };
 $("repetir").onchange = e => post("/ajustes", {repetir: e.target.checked});
+$("forma").onchange = e => post("/ajustes", {forma: e.target.value});
 $("ventilador").onchange = e => post("/ajustes", {ventilador: e.target.checked});
 document.querySelectorAll("[data-accion]").forEach(b => b.onclick = () => accion(b.dataset.accion));
 cargarPuertos(); refrescar(); setInterval(refrescar, 800);
@@ -1103,9 +1138,14 @@ def main():
     ap.add_argument("--puerto-web", type=int, default=PUERTO_WEB, help=f"puerto local (por defecto {PUERTO_WEB}; "
                     "si lo cambias, cámbialo también en background.js)")
     ap.add_argument("--no-abrir", action="store_true", help="no abre el navegador")
+    ap.add_argument("--forma", choices=FORMAS,
+                    help="forma de las piezas: pantalla (como en la extensión, por defecto) o lineal; se guarda en los ajustes")
     args = ap.parse_args()
 
     imp = Impresion(demo=args.demo)
+    if args.forma:
+        imp.cambiar_ajustes({"forma": args.forma})
+    print(f"Forma de las piezas: {imp.ajustes['forma']}.")
     servidor = ThreadingHTTPServer(("127.0.0.1", args.puerto_web), crear_manejador(imp))
     url = f"http://127.0.0.1:{args.puerto_web}/"
     print(f"Página de control en {url}  (Ctrl+C para cerrar)")
